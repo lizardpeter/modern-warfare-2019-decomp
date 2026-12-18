@@ -368,6 +368,18 @@ def _delta_pos(anim, t):
     return [((F32(k1[j]) - F32(k0[j])) * f + F32(k0[j])) * size[j] + mins[j] for j in range(3)]
 
 
+def divide_by_trans_weight(out):
+    """What a parent node does to its buffer once its children are summed in (144104A60, mode 0): every row whose
+    transWeight is not 0 is multiplied by 1/transWeight (rotation and translation alike), transWeight 1. Rotations
+    are not normalised here; the skeleton step normalises them (skin.py)."""
+    for r in out:
+        if r[7] != 0:
+            s = F32(F32(1) / r[7])
+            r[:7] = r[:7] * s
+            r[7] = F32(1)
+    return out
+
+
 def calc_abs_delta(anim: XAnim, t: float, weight: float = 1.0):
     """Root motion from the start to time t (1440E9950): [rot x, y, z, w, weight, pos x, y, z] of float32, the
     rotation as keys x weight / 32767 (not normalised). Only animations whose flags have a 2D (2) or 3D (4) root

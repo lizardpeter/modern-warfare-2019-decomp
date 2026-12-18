@@ -248,17 +248,32 @@ slot as the parent bone, DObj.offsets[i] and DObj.quats[i] as the attachment, at
 set), CalcSkelNonRootBones from the model's first non-root bone, and the client bones (1440A6530) when the DObj has
 any. Its calc bits are the requested parts not yet calculated; control and worldControl come from the DObj.
 
-**DObjCalcAnim** (144102B70), read from the code: it zeroes the DObj's local matrices for the parts to calculate,
-runs XAnimCalc (144104360) on the tree's root XAnimInfo (tree +8 is its index into g_xAnimInfo: 0x50-byte entries
-at the global 1558B05A0, or 0x20-byte ones at 1558B0598 for indexes with the top bit set; 1440E90B0) with weight 1,
-and only then gives every part XAnimCalc did not write (its bit in the calc info's +0xBE80 set) the base pose:
-roots rotation (0, 0, 0, 1), other bones their packed rotation × 1/32767 (+0xA8), translation and transWeight 0,
-the same values as DObjCalcBaseAnim. A leaf (XAnimInfo +0x18 the XAnimParts) evaluates its parts with its weight
-straight into the buffer it is given (144104C00, the same calculators as section 4); a parent node evaluates its
-children (1441049A0 -> 144104710) and combines them with 144103530, which either normalises a buffer in place
-(XAnimNormalizeRotTrans, 144106640, on every part not ignored) or accumulates a child's buffer into its own
-(144100A60, or 1441008A0 / 144101290 for the additive modes). So the base pose reaches the skeleton
-unnormalised; only the animation's parts are normalised.
+**DObjCalcAnim** (144102B70) (checked). It zeroes the DObj's local matrices for the parts to calculate, runs
+XAnimCalc (144104360) on the tree's root XAnimInfo with weight 1, and only then gives every part XAnimCalc did not
+write (its bit in the calc info's +0xBE80 unset) the base pose: roots rotation (0, 0, 0, 1), other bones their packed
+rotation × 1/32767 (+0xA8), translation and transWeight 0, the same values as DObjCalcBaseAnim. The layout it reads:
+- XAnimTree: +0 the XAnim_s, +8 u16 the root XAnimInfo's index, +0xC a flag (1 from XAnimCreateTree 1440EC0F0: the
+  first evaluation clears per-entry flags, 14410E5C0), +0xE the owner (1: LODs apply), +0x18 0x18-byte entries.
+- XAnimInfo: 0x50-byte entries at the pointer in 1558B05A0 (indexes with the top bit set: 0x20-byte entries at
+  1558B0598; 1440E90B0). +6 u16 the animation's index in the XAnim_s, +0xA next sibling, +0xC first child,
+  +0xE parent, +0x10 subtree, +0x18 the XAnimToXModel (non-zero: a leaf), +0x20 the XAnimParts (a parent: flags),
+  +0x28 time, +0x3C weight.
+- XAnimToXModel: +0 the DObj part bits the animation drives, +0x20 a flag, +0x24 **u16** per animation bone: the
+  DObj bone, 0xFF where there is none.
+- XAnim_s: +0x40 + 0x10·index the node type (0 and 1 plain; others go through the table at 1558B0AD8, 14410DAF0).
+
+A leaf (144104C00) evaluates its parts at its weight straight into the buffer it is given (the calculators of
+section 4, 1440FA240 under 256 frames); a parent sums its children there (1441050D0) and then divides **every row
+whose transWeight is not 0 by its transWeight** (144104A60: rotation and translation × 1/transWeight, transWeight
+1). Nothing normalises the rotations: XAnimNormalizeRotTrans (144106640) and the accumulate with rsqrtss (144100A60)
+are for other node kinds, and the skeleton step normalises exactly. xanim.py `divide_by_trans_weight` follows
+144104A60.
+
+tests/assets/xanim_tree_check.py builds such a tree in the emulator (a parent with one leaf at weight 1, two at 0.6
+and 0.4, or two whose weights do not add up to 1) for every animation of the gun course with the model that shares
+most of its bone names, runs DObjCalcAnimUseStack, and compares with calc_parts of each leaf, divide_by_trans_weight
+and the base pose: **all 72 trees identical bit for bit** (24 animations; the other test zones don't load in
+TU67's emulated loaders, so only the gun course's vehicle animations are covered).
 
 **Animation bones to model bones** (checked). The tree holds, per animation, an XAnimToXModel built by
 XAnimGetAnimMap (1440ECE40) from the DObj's XModelNameMap (1440EE990). The name map is a 1,024-slot open-address
@@ -268,8 +283,8 @@ bone**. Each animation bone takes the bone of the same name, or 0xFF where the D
 `anim_to_model` follow this; skin_check.py builds the game's table for every DObj above and looks up each of their
 3,772 bone names: all as ours.
 
-Still to do: evaluating an XAnimTree (DObjCalcAnim: building one with the game's own XAnimCreateTree /
-XAnimSetGoalWeight in the emulator, then DObjCalcSkel), and skinning.
+Still to do: other node kinds (blend and additive modes, sync nodes, LODs), DObjCalcSkel end to end, and
+skinning.
 
 ## 6. Forge
 
@@ -284,5 +299,5 @@ struct plus the second notify list, so every animation is whole in its zone.
 Still to do:
 
 1. The animation trees that drive the modes and weights.
-2. Applying an animation to a model: the bone map and every posing step are checked (section 5); the evaluation of
-   the tree between them (DObjCalcAnim) is not yet.
+2. Applying an animation to a model: the bone map, the tree's evaluation for plain parents and leaves, and every
+   posing step are checked (section 5).
