@@ -271,7 +271,23 @@ section 4, 1440FA240 under 256 frames). A parent (1441050D0) walks its children 
 - **several**: each at its own weight into the buffer, then **every row whose transWeight is not 0 is divided by its
   transWeight** (144104A60: rotation and translation × 1/transWeight, transWeight 1), whether it normalises or not.
 Children that are parents with flag 0x100 are evaluated after the others; ones with 0x210 stop the walk (not
-covered). Nothing normalises the rotations: XAnimNormalizeRotTrans (144106640) and the accumulate with rsqrtss (144100A60)
+covered).
+
+**Nested parents** (checked). Each buffer carries a "not yet written" flag and a use count (the record at
+XAnimCalc's +0x30 argument: pointer, count, flag at +0xC). A parent with several children evaluates them into its
+caller's buffer while that is still unwritten, else into a fresh one taken from the calc info's scratch (+0xBEC8
+counts the rows in use); children are always called as part of a sum. 144104A60 then finishes it:
+- at the top (not part of a sum): divide every row by its transWeight, as above;
+- part of a sum, own buffer the caller's: normalising, XAnimNormalizeRotTrans (144106640) on every row at the
+  parent's weight; else every row × the parent's weight (unless it is 1) (144103750);
+- part of a sum, a fresh buffer: added into the caller's row by row at the parent's weight, normalising with
+  144100A60 (rotation to unit length × weight, flipped into the destination's hemisphere; translation × weight /
+  transWeight; transWeight + weight), else with 144100B40 (rotation flipped, everything × weight).
+The hemisphere test is the sign bit of (d0·s0 + d1·s1) + (d2·s2 + d3·s3). Both normalisations use rsqrtss, which a
+real CPU computes as a ~12-bit approximation that differs between CPUs; the emulator computes 1/sqrt in float32
+(xanim.py `rsqrt`). xanim.py `evaluate` follows all of this for trees of plain parents and leaves;
+xanim_tree_check.py runs five nested shapes (a lone parent, a parent before or after a leaf, two parents, three
+levels), its inner parent normalising or not, for every animation: **all 240 trees identical bit for bit**. Nothing normalises the rotations: XAnimNormalizeRotTrans (144106640) and the accumulate with rsqrtss (144100A60)
 are for other node kinds, and the skeleton step normalises exactly. xanim.py `calc_parent` and
 `divide_by_trans_weight` follow this.
 
@@ -304,8 +320,7 @@ bone**. Each animation bone takes the bone of the same name, or 0xFF where the D
 `anim_to_model` follow this; skin_check.py builds the game's table for every DObj above and looks up each of their
 3,772 bone names: all as ours.
 
-Still to do: nested parents (a parent below the root), children flagged 0x100 / 0x210 (additive and sync
-groups), LODs, and skinning.
+Still to do: children flagged 0x100 / 0x210 (additive and sync groups), LODs, and skinning.
 
 ## 6. Forge
 

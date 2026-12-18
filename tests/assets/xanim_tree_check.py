@@ -56,6 +56,33 @@ def info(first_child=0, next_sibling=0, parent=0, weight=0.0, anim_to_model=0, p
     return bytes(b)
 
 
+def flatten(root):
+    """XAnimInfo entries (index 1 = root) for an xanim.Node tree, depth first."""
+    order = []
+
+    def visit(n, parent):
+        order.append((n, parent))
+        me = len(order)
+        for c in n.children:
+            visit(c, me)
+    visit(root, 0)
+    index = {id(n): i + 1 for i, (n, _) in enumerate(order)}
+    out = []
+    for n, parent in order:
+        sib = 0
+        if parent:
+            kids = order[parent - 1][0].children
+            k = next(i for i, c in enumerate(kids) if c is n)
+            sib = index[id(kids[k + 1])] if k + 1 < len(kids) else 0
+        if n.anim is not None:
+            out.append(info(next_sibling=sib, parent=parent, weight=n.weight, anim_to_model=n.a2m_at,
+                            parts=n.parts, time=n.t, anim_index=index[id(n)]))
+        else:
+            out.append(info(first_child=index[id(n.children[0])] if n.children else 0, next_sibling=sib,
+                            parent=parent, weight=n.weight, flags=n.flags, anim_index=index[id(n)]))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("exe")
@@ -244,6 +271,62 @@ def main():
                     print(f"{emu.name(hm)} / {emu.name(ha)} ({case}, t {t}): {len(bad)} bones differ, first "
                           f"{bad[0]} ({'driven' if bad[0] in driven else 'base'}): game {game[bad[0]]} "
                           f"ours {want[bad[0]]}")
+    # nested parents: xanim.evaluate against the game
+    nested = nested_failed = 0
+    for (hm, model, mnames), (ha, an) in pairs:
+        nb = model.num_bones
+        a2m = skin.anim_to_model(an.names, skin.name_map([mnames]))
+        rec = bytearray(0x24 + 2 * 256)
+        rec[:0x20] = bits(i for i in a2m if i != 0xFF)
+        struct.pack_into(f"<{len(a2m)}H", rec, 0x24, *a2m)
+        mu.mem_write(a2m_at, bytes(rec))
+
+        def leaf(w):
+            n = xanim.Node(w, an, float(F32(rng.uniform(0, 1))), a2m)
+            n.a2m_at, n.parts = a2m_at, ha
+            return n
+        P = xanim.Node
+        for pf in (0, 0x20):
+            for label, root in (
+                    ("lone parent", P(1.0, children=[P(0.5, children=[leaf(0.6), leaf(0.4)], flags=pf)])),
+                    ("parent first", P(1.0, children=[P(0.6, children=[leaf(0.3), leaf(0.5)], flags=pf),
+                                                      leaf(0.4)])),
+                    ("parent second", P(1.0, children=[leaf(0.4), P(0.6, children=[leaf(0.3), leaf(0.5)],
+                                                                     flags=pf)])),
+                    ("two parents", P(1.0, children=[P(0.7, children=[leaf(0.2), leaf(0.9)], flags=pf),
+                                                     P(0.5, children=[leaf(0.5), leaf(0.5)])])),
+                    ("deep", P(1.0, children=[leaf(0.25), P(0.75, children=[
+                        leaf(0.5), P(0.5, children=[leaf(0.3), leaf(0.6)], flags=pf)])]))):
+                mu.mem_write(infos_at, b"\0" * INFO + b"".join(flatten(root)))
+                tree = bytearray(0x20)
+                struct.pack_into("<QH", tree, 0, xanims_at, 1)
+                mu.mem_write(tree_at, bytes(tree))
+                obj = bytearray(0x150)
+                struct.pack_into("<Q", obj, 0x00, tree_at)
+                struct.pack_into("<I", obj, 0x08, 1)
+                obj[0x0F], obj[0x10] = 1, nb
+                struct.pack_into("<Q", obj, 0xC0, mats_at)
+                struct.pack_into("<QQQ", obj, 0xF0, obj_at + 0x200, obj_at + 0x300, obj_at + 0x400)
+                mu.mem_write(obj_at, bytes(obj) + b"\0" * 0x400)
+                mu.mem_write(obj_at + 0x200, struct.pack("<Q", hm) + b"\xff")
+                mu.mem_write(mats_at, b"\0" * 0x20 * 256)
+                mu.mem_write(part_at, bits(range(nb)))
+                emu.call(DOBJ_CALC_ANIM_USE_STACK, obj_at, part_at, 0)
+                game = np.frombuffer(read(mats_at, 0x20 * nb), dtype=F32).reshape(-1, 8)
+                want = xanim.evaluate(root, 256)[:nb]
+                base = skin.base_pose(model)
+                for i in range(nb):
+                    if i not in set(a2m):
+                        want[i] = base[i]
+                nested += 1
+                if want.tobytes() != game.tobytes():
+                    nested_failed += 1
+                    if nested_failed <= 10:
+                        bad = np.nonzero((want.view(np.uint32) != game.view(np.uint32)).any(1))[0]
+                        print(f"{emu.name(ha)} {label} (flags {pf:#x}): {len(bad)} bones differ, first {bad[0]}: "
+                              f"game {game[bad[0]]} ours {want[bad[0]]}")
+    print(f"{nested} nested trees, {nested_failed} differ")
+    failed += nested_failed
     print(f"{checked} trees, {failed} differ")
     print(f"{skeletons} skeletons through DObjCalcSkel, {skel_failed} differ")
     print(f"{attached_checked} two-model DObjs through DObjCalcSkel, {attached_failed} differ")

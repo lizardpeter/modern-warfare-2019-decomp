@@ -406,6 +406,127 @@ def calc_parent(children, out, flags=0):
     return divide_by_trans_weight(out)
 
 
+def rsqrt(x):
+    """rsqrtss as the emulator (QEMU) computes it: 1 / sqrt(x), each rounded to float32. A real CPU's rsqrtss is a
+    12-bit approximation that differs between CPUs (docs/assets/animations.md 5)."""
+    return F32(F32(1) / np.sqrt(F32(x)))
+
+
+def _sign_dot(d, s):
+    """The hemisphere test of 144100A60 / 144100B40: the sign bit of (d0 s0 + d1 s1) + (d2 s2 + d3 s3)."""
+    dot = (d[0] * s[0] + d[1] * s[1]) + (d[2] * s[2] + d[3] * s[3])
+    return np.signbit(dot)
+
+
+def accumulate(src, dst, w, normalise):
+    """A child's buffer into its parent's, row by row. normalise (144100A60): rotation scaled to unit length times
+    w (the game's 1/sqrt is rsqrtss) and flipped into dst's hemisphere, translation x w / transWeight, transWeight
+    + w. Otherwise (144100B40): rotation flipped and x w, translation and transWeight x w, all added."""
+    w = F32(w)
+    for s, d in zip(src, dst):
+        if normalise:
+            n = (s[3] * s[3] + s[2] * s[2]) + (s[0] * s[0] + s[1] * s[1])
+            if n != 0:
+                k = F32(rsqrt(n) * w)
+                flip = _sign_dot(d, s)
+                for j in range(4):
+                    v = -s[j] if flip else s[j]
+                    d[j] = v * k + d[j]
+            if s[7] != 0:
+                f = F32(w / s[7])
+                for j in range(4, 7):
+                    d[j] = f * s[j] + d[j]
+                d[7] = w + d[7]
+        else:
+            flip = _sign_dot(d, s)
+            for j in range(4):
+                v = -s[j] if flip else s[j]
+                d[j] = v * w + d[j]
+            for j in range(4, 8):
+                d[j] = w * s[j] + d[j]
+    return dst
+
+
+class Node:
+    """An XAnimInfo for evaluate(): a leaf (anim, t, anim_to_model) or a parent (children, flags), with its weight."""
+
+    def __init__(self, weight, anim=None, t=0.0, anim_to_model=None, children=(), flags=0):
+        self.weight, self.anim, self.t, self.anim_to_model = weight, anim, t, anim_to_model
+        self.children, self.flags = list(children), flags
+
+
+class _Buffer:
+    def __init__(self, data):
+        self.data, self.init, self.count = data, True, 1
+
+
+def _calc(node, weight, multi, buf):
+    """XAnimCalc (144104360) for a leaf or a plain parent."""
+    if node.anim is not None:
+        if buf.init:
+            buf.data[:] = 0
+            buf.init = False
+        calc_parts(node.anim, node.t, float(weight), anim_to_model=node.anim_to_model, out=buf.data)
+        return
+    kids = [c for c in node.children if c.weight != 0]
+    if not kids:
+        if buf.init:
+            buf.data[:] = 0
+            buf.init = False
+        return
+    normalising = not node.flags & 0x20
+    if normalising and node.flags & 0x8000:
+        total, normalising = F32(0), False
+        for c in kids:
+            total = F32(total + F32(c.weight))
+            if total >= F32(0.999):
+                normalising = True
+                break
+    if len(kids) == 1:
+        _calc(kids[0], weight if normalising else F32(F32(weight) * F32(kids[0].weight)), multi, buf)
+        return
+    if buf.init:
+        temp = buf
+        buf.count += 1
+    else:
+        temp = _Buffer(np.zeros_like(buf.data))
+    for c in kids:
+        _calc(c, c.weight, True, temp)
+    # 144104A60
+    if not temp.init:
+        if not multi:
+            divide_by_trans_weight(buf.data)
+        elif temp is buf:
+            if normalising:
+                _normalize_rows(buf.data, weight)
+            elif F32(weight) != F32(1):
+                buf.data *= F32(weight)
+        else:
+            accumulate(temp.data, buf.data, weight, normalising)
+    temp.count -= 1
+
+
+def _normalize_rows(rows, w):
+    """XAnimNormalizeRotTrans (144106640) on every row, weight w (its 1/sqrt is rsqrtss)."""
+    w = F32(w)
+    for m in rows:
+        d = (m[3] * m[3] + m[2] * m[2]) + (m[0] * m[0] + m[1] * m[1])
+        if d != 0:
+            m[:4] = m[:4] * F32(rsqrt(d) * w)
+        if m[7] != 0:
+            k = F32(w / m[7])
+            m[4:7] = k * m[4:7]
+            m[7] = w
+
+
+def evaluate(root, rows):
+    """The tree under `root` (a parent) into `rows` zeroed matrices, as DObjCalcAnim's XAnimCalc call does (weight 1,
+    not part of a parent's sum); plain parents and leaves only."""
+    out = np.zeros((rows, 8), F32)
+    _calc(root, F32(1), False, _Buffer(out))
+    return out
+
+
 def calc_abs_delta(anim: XAnim, t: float, weight: float = 1.0):
     """Root motion from the start to time t (1440E9950): [rot x, y, z, w, weight, pos x, y, z] of float32, the
     rotation as keys x weight / 32767 (not normalised). Only animations whose flags have a 2D (2) or 3D (4) root
