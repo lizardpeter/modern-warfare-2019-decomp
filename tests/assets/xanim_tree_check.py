@@ -98,7 +98,77 @@ def main():
     pairs = pairs[: a.pairs]
     print(f"{len(models)} models, {len(anims)} animations, {len(pairs)} pairs")
 
-    checked = failed = skeletons = skel_failed = 0
+    checked = failed = skeletons = skel_failed = attached_checked = attached_failed = 0
+
+    def attached(n_checked, n_failed, hm, model, mnames, ha, an, t, entries):
+        """Two models in one DObj, the second either free or under a random bone of the first (attached with an
+        offset and rotation, or not), with random worldCtrl and control bits; the tree drives both through the
+        DObj-wide name map. DObjCalcSkel against skin.py's steps in the order 1440A83B0 runs them."""
+        others = [x for x in models if x[0] != hm and 0 < x[1].num_bones <= 250 - model.num_bones]
+        if not others:
+            return n_checked, n_failed
+        hb, mb, nb_names = others[int(rng.integers(len(others)))]
+        na, nbb = model.num_bones, mb.num_bones
+        total = na + nbb
+        for slot_kind in ("free", "parent", "attached"):
+            slot = 0xFF if slot_kind == "free" else int(rng.integers(na))
+            offset = rng.uniform(-10, 10, 3).astype(F32)
+            q = rng.normal(size=4).astype(F32)
+            rotation = q / np.linalg.norm(q).astype(F32)
+            control = [b for b in range(total) if rng.random() < 0.2]
+            world = [b for b in range(total) if rng.random() < 0.1]
+            names = skin.name_map([mnames, nb_names])
+            a2m = skin.anim_to_model(an.names, names)
+            rec = bytearray(0x24 + 2 * 256)
+            rec[:0x20] = bits(i for i in a2m if i != 0xFF)
+            struct.pack_into(f"<{len(a2m)}H", rec, 0x24, *a2m)
+            mu.mem_write(a2m_at, bytes(rec))
+            mu.mem_write(infos_at, b"\0" * INFO + b"".join(entries))
+            obj = bytearray(0x150)
+            struct.pack_into("<Q", obj, 0x00, tree_at)
+            struct.pack_into("<I", obj, 0x08, 1)
+            obj[0x0F], obj[0x10] = 2, total
+            obj[0x11] = 0x20 if slot_kind == "attached" else 0
+            obj[0x58:0x78] = bits(control)
+            obj[0x78:0x98] = bits(world)
+            struct.pack_into("<Q", obj, 0xC0, mats_at)
+            struct.pack_into("<QQQ", obj, 0xF0, obj_at + 0x200, obj_at + 0x300, obj_at + 0x400)
+            mu.mem_write(obj_at, bytes(obj) + b"\0" * 0x400)
+            mu.mem_write(obj_at + 0x200, struct.pack("<QQ", hm, hb) + bytes([0xFF, slot]))
+            mu.mem_write(obj_at + 0x300 + 0xC, offset.tobytes())
+            mu.mem_write(obj_at + 0x400 + 0x10, rotation.tobytes())
+            mu.mem_write(mats_at, b"\0" * 0x20 * 256)
+            mu.mem_write(part_at, bits(range(total)))
+            emu.call(DOBJ_CALC_SKEL, obj_at, part_at)
+            game = np.frombuffer(read(mats_at, 0x20 * total), dtype=F32).reshape(-1, 8)
+
+            out = np.zeros((256, 8), F32)
+            xanim.calc_parts(an, t, 1.0, anim_to_model=a2m, out=out)
+            xanim.divide_by_trans_weight(out)
+            want = out[:total].copy()
+            base = np.vstack([skin.base_pose(model), skin.base_pose(mb)])
+            driven = set(a2m)
+            for i in range(total):
+                if i not in driven:
+                    want[i] = base[i]
+            calc_b, world_b, ctrl_b = bits(range(total)), bits(world), bits(control)
+            skin.calc_root_bones(model, want, 0)
+            skin.calc_non_root_bones(model, want, model.num_roots, calc_b, world_b, ctrl_b)
+            if slot == 0xFF:
+                skin.calc_root_bones(mb, want, na)
+            else:
+                skin.calc_root_bones_with_parent(mb, want, na, slot, calc_b, world_b,
+                                                 offset if slot_kind == "attached" else None,
+                                                 rotation if slot_kind == "attached" else None, ctrl_b)
+            skin.calc_non_root_bones(mb, want, na + mb.num_roots, calc_b, world_b, ctrl_b)
+            n_checked += 1
+            if want.tobytes() != game.tobytes():
+                n_failed += 1
+                if n_failed <= 10:
+                    bad = np.nonzero((want.view(np.uint32) != game.view(np.uint32)).any(1))[0]
+                    print(f"{emu.name(hm)} + {emu.name(hb)} ({slot_kind}, slot {slot}) / {emu.name(ha)}: {len(bad)} "
+                          f"of {total} bones differ, first {bad[0]}: game {game[bad[0]]} ours {want[bad[0]]}")
+        return n_checked, n_failed
     for (hm, model, mnames), (ha, an) in pairs:
         nb = model.num_bones
         names = skin.name_map([mnames])
@@ -166,6 +236,9 @@ def main():
                     bad = np.nonzero((posed.view(np.uint32) != game_skel.view(np.uint32)).any(1))[0]
                     print(f"{emu.name(hm)} / {emu.name(ha)} ({case}) DObjCalcSkel: {len(bad)} bones differ, first "
                           f"{bad[0]}: game {game_skel[bad[0]]} ours {posed[bad[0]]}")
+            if case == "one":
+                attached_checked, attached_failed = attached(attached_checked, attached_failed, hm, model, mnames, ha,
+                                                             an, t, entries)
             checked += 1
             if want.tobytes() != game.tobytes():
                 failed += 1
@@ -176,7 +249,8 @@ def main():
                           f"ours {want[bad[0]]}")
     print(f"{checked} trees, {failed} differ")
     print(f"{skeletons} skeletons through DObjCalcSkel, {skel_failed} differ")
-    sys.exit(1 if failed or skel_failed else 0)
+    print(f"{attached_checked} two-model DObjs through DObjCalcSkel, {attached_failed} differ")
+    sys.exit(1 if failed or skel_failed or attached_failed else 0)
 
 
 if __name__ == "__main__":

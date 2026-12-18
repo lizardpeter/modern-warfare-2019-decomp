@@ -282,6 +282,13 @@ the base pose, calc_root_bones, calc_non_root_bones) equals it: **all 72 skeleto
 `skin::pose` prints the same digests as `skin_dump.py --anims` (`mw2019_xmodel --anim-pose-dump`): identical on
 all 24 animations of the gun course.
 
+Two models in one DObj go through DObjCalcSkel the same way (checked): the name map spans both, so one animation
+drives bones of either; each model's bones follow the previous model's; the second model's roots are posed free
+(parent slot 0xFF), under a bone of the first (the slot, an absolute bone index), or attached (DObj +0x11 bit 5: the
+model's offset at +0xF8 + 0xC·i and rotation at +0x100 + 0x10·i). The DObj's control bits are at +0x58, worldCtrl
+at +0x78, parts already calculated at +0x98. xanim_tree_check.py runs each animation on a DObj of its model plus a
+random other model in all three ways, with random control and worldCtrl bits: **all 72 identical bit for bit**.
+
 **Animation bones to model bones** (checked). The tree holds, per animation, an XAnimToXModel built by
 XAnimGetAnimMap (1440ECE40) from the DObj's XModelNameMap (1440EE990). The name map is a 1,024-slot open-address
 table on the bone names' script-string ids (slot (−7·id) & 0x3FF, then the next), filled with every model's bones in
@@ -290,8 +297,7 @@ bone**. Each animation bone takes the bone of the same name, or 0xFF where the D
 `anim_to_model` follow this; skin_check.py builds the game's table for every DObj above and looks up each of their
 3,772 bone names: all as ours.
 
-Still to do: other node kinds (blend and additive modes, sync nodes, LODs), attached and multi-model DObjs through
-DObjCalcSkel, and skinning.
+Still to do: other node kinds (blend and additive modes, sync nodes, LODs), and skinning.
 
 ## 6. Forge
 
