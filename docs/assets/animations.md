@@ -248,6 +248,18 @@ slot as the parent bone, DObj.offsets[i] and DObj.quats[i] as the attachment, at
 set), CalcSkelNonRootBones from the model's first non-root bone, and the client bones (1440A6530) when the DObj has
 any. Its calc bits are the requested parts not yet calculated; control and worldControl come from the DObj.
 
+**DObjCalcAnim** (144102B70), read from the code: it zeroes the DObj's local matrices for the parts to calculate,
+runs XAnimCalc (144104360) on the tree's root XAnimInfo (tree +8 is its index into g_xAnimInfo: 0x50-byte entries
+at the global 1558B05A0, or 0x20-byte ones at 1558B0598 for indexes with the top bit set; 1440E90B0) with weight 1,
+and only then gives every part XAnimCalc did not write (its bit in the calc info's +0xBE80 set) the base pose:
+roots rotation (0, 0, 0, 1), other bones their packed rotation × 1/32767 (+0xA8), translation and transWeight 0,
+the same values as DObjCalcBaseAnim. A leaf (XAnimInfo +0x18 the XAnimParts) evaluates its parts with its weight
+straight into the buffer it is given (144104C00, the same calculators as section 4); a parent node evaluates its
+children (1441049A0 -> 144104710) and combines them with 144103530, which either normalises a buffer in place
+(XAnimNormalizeRotTrans, 144106640, on every part not ignored) or accumulates a child's buffer into its own
+(144100A60, or 1441008A0 / 144101290 for the additive modes). So the base pose reaches the skeleton
+unnormalised; only the animation's parts are normalised.
+
 **Animation bones to model bones** (checked). The tree holds, per animation, an XAnimToXModel built by
 XAnimGetAnimMap (1440ECE40) from the DObj's XModelNameMap (1440EE990). The name map is a 1,024-slot open-address
 table on the bone names' script-string ids (slot (−7·id) & 0x3FF, then the next), filled with every model's bones in
