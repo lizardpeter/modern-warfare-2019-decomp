@@ -29,6 +29,7 @@ import zone_emu  # noqa: E402
 from oodle import Oodle  # noqa: E402
 
 DOBJ_CALC_ANIM_USE_STACK = 0x1440A7C90   # (dobj, partBits, 0)
+DOBJ_CALC_SKEL = 0x1440A83B0             # (dobj, partBits): the tree, then every posing step, in place in the DSkel
 G_XANIM_INFO = 0x1558B05A0               # pointer to the 0x50-byte XAnimInfo entries (1440E90B0)
 SL_TABLE = 0x153C5F608
 F32 = np.float32
@@ -97,7 +98,7 @@ def main():
     pairs = pairs[: a.pairs]
     print(f"{len(models)} models, {len(anims)} animations, {len(pairs)} pairs")
 
-    checked = failed = 0
+    checked = failed = skeletons = skel_failed = 0
     for (hm, model, mnames), (ha, an) in pairs:
         nb = model.num_bones
         names = skin.name_map([mnames])
@@ -136,6 +137,12 @@ def main():
             mu.mem_write(part_at, bits(range(nb)))
             emu.call(DOBJ_CALC_ANIM_USE_STACK, obj_at, part_at, 0)
             game = np.frombuffer(read(mats_at, 0x20 * nb), dtype=F32).reshape(-1, 8)
+            # the whole chain: a fresh DObj (nothing calculated yet), DObjCalcSkel
+            mu.mem_write(obj_at, bytes(obj) + b"\0" * 0x400)
+            mu.mem_write(obj_at + 0x200, struct.pack("<Q", hm) + b"\xff")
+            mu.mem_write(mats_at, b"\0" * 0x20 * 256)
+            emu.call(DOBJ_CALC_SKEL, obj_at, part_at)
+            game_skel = np.frombuffer(read(mats_at, 0x20 * nb), dtype=F32).reshape(-1, 8)
 
             out = np.zeros((256, 8), F32)
             for w, tt in leaves:
@@ -147,6 +154,18 @@ def main():
             for i in range(nb):
                 if i not in driven:
                     want[i] = base[i]
+            posed = want.copy()
+            skin.calc_root_bones(model, posed, 0)
+            skin.calc_non_root_bones(model, posed, model.num_roots, bits(range(nb)))
+            if case == "one":
+                assert skin.pose(model, mnames, an, t).tobytes() == posed.tobytes(), "skin.pose disagrees"
+            skeletons += 1
+            if posed.tobytes() != game_skel.tobytes():
+                skel_failed += 1
+                if skel_failed <= 10:
+                    bad = np.nonzero((posed.view(np.uint32) != game_skel.view(np.uint32)).any(1))[0]
+                    print(f"{emu.name(hm)} / {emu.name(ha)} ({case}) DObjCalcSkel: {len(bad)} bones differ, first "
+                          f"{bad[0]}: game {game_skel[bad[0]]} ours {posed[bad[0]]}")
             checked += 1
             if want.tobytes() != game.tobytes():
                 failed += 1
@@ -156,7 +175,8 @@ def main():
                           f"{bad[0]} ({'driven' if bad[0] in driven else 'base'}): game {game[bad[0]]} "
                           f"ours {want[bad[0]]}")
     print(f"{checked} trees, {failed} differ")
-    sys.exit(1 if failed else 0)
+    print(f"{skeletons} skeletons through DObjCalcSkel, {skel_failed} differ")
+    sys.exit(1 if failed or skel_failed else 0)
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ The rules and their evidence are in docs/assets/animations.md (section 5). A DOb
   (an approximation whose low bits depend on the CPU), so equal to the game's only to that precision.
 - calc_root_bones(model, mats, min_bone): CalcSkelRootBonesNoParentOrDuplicate (1440A71F0; Xbox 1418C7DE0): the same
   exact normalisation as below, transWeight 2, translation as it is.
+- pose(model, names, anim, t): one animation on a model through the whole chain (DObjCalcSkel); checked.
 - name_map(models_names), anim_to_model(anim_names, names): the DObj's XModelNameMap (1440EE990) and XAnimGetAnimMap
   (1440ECE40): animation bones to DObj bones by name, a duplicate name to its first bone, 0xFF where there is none.
 - calc_root_bones_with_parent(model, mats, ...): CalcSkelRootBonesWithParent (1440A72C0): roots attached to a
@@ -71,6 +72,33 @@ def anim_to_model(anim_names, names):
     """XAnimGetAnimMap (1440ECE40): each animation bone to the DObj bone of the same name, 0xFF where the DObj has
     none (the evaluation writes such parts to a scratch row)."""
     return [names.get(n, 0xFF) for n in anim_names]
+
+
+def pose(model, names, anim, t):
+    """The model posed by one animation at normalised time t, as DObjCalcSkel (1440A83B0) does it for a DObj of the
+    model whose tree is a parent with the animation as its one child at weight 1: the animation's parts into zeroed
+    matrices through anim_to_model, the parent's divide by transWeight (144104A60), the base pose for every bone the
+    animation leaves alone (DObjCalcAnim 144102B70), then the roots and the other bones. `names` are the model's
+    bone names in the same form as anim.names (script-string ids or strings). Checked against the game:
+    tests/assets/xanim_tree_check.py."""
+    import xanim
+    a2m = anim_to_model(anim.names, name_map([names]))
+    out = np.zeros((256, 8), F32)
+    xanim.calc_parts(anim, t, 1.0, anim_to_model=a2m, out=out)
+    xanim.divide_by_trans_weight(out)
+    nb, nr = model.num_bones, model.num_roots
+    m = out[:nb].copy()
+    base = base_pose(model)
+    driven = set(a2m)
+    for i in range(nb):
+        if i not in driven:
+            m[i] = base[i]
+    calc_root_bones(model, m, 0)
+    words = [0] * 8
+    for i in range(nr, nb):
+        words[i >> 5] |= 0x80000000 >> (i & 31)
+    calc_non_root_bones(model, m, nr, struct.pack("<8I", *words))
+    return m
 
 
 def bit(bits, i):

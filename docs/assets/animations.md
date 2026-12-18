@@ -275,6 +275,13 @@ most of its bone names, runs DObjCalcAnimUseStack, and compares with calc_parts 
 and the base pose: **all 72 trees identical bit for bit** (24 animations; the other test zones don't load in
 TU67's emulated loaders, so only the gun course's vehicle animations are covered).
 
+**DObjCalcSkel end to end** (checked). The same check then gives a fresh DObj the tree and runs DObjCalcSkel
+(1440A83B0) itself: it evaluates the tree into the DSkel that sits in the DObj at +0x38 (its matrices are the DObj's
+local matrices, +0xC0) and poses it there in place. skin.py `pose` (the leaf at weight 1, divide_by_trans_weight,
+the base pose, calc_root_bones, calc_non_root_bones) equals it: **all 72 skeletons identical bit for bit**. Forge's
+`skin::pose` prints the same digests as `skin_dump.py --anims` (`mw2019_xmodel --anim-pose-dump`): identical on
+all 24 animations of the gun course.
+
 **Animation bones to model bones** (checked). The tree holds, per animation, an XAnimToXModel built by
 XAnimGetAnimMap (1440ECE40) from the DObj's XModelNameMap (1440EE990). The name map is a 1,024-slot open-address
 table on the bone names' script-string ids (slot (−7·id) & 0x3FF, then the next), filled with every model's bones in
@@ -283,8 +290,8 @@ bone**. Each animation bone takes the bone of the same name, or 0xFF where the D
 `anim_to_model` follow this; skin_check.py builds the game's table for every DObj above and looks up each of their
 3,772 bone names: all as ours.
 
-Still to do: other node kinds (blend and additive modes, sync nodes, LODs), DObjCalcSkel end to end, and
-skinning.
+Still to do: other node kinds (blend and additive modes, sync nodes, LODs), attached and multi-model DObjs through
+DObjCalcSkel, and skinning.
 
 ## 6. Forge
 
@@ -299,5 +306,5 @@ struct plus the second notify list, so every animation is whole in its zone.
 Still to do:
 
 1. The animation trees that drive the modes and weights.
-2. Applying an animation to a model: the bone map, the tree's evaluation for plain parents and leaves, and every
-   posing step are checked (section 5).
+2. Applying an animation to a model: checked end to end through DObjCalcSkel for a plain parent with leaves
+   (section 5); Forge's `skin::pose` matches the reference bit for bit.

@@ -10,7 +10,8 @@ bit set. Then the same pose attached: bone 0 a first matrix [0.5, 0.5, 0.5, -0.5
 [0.5, -0.5, 0.5, 0.5, 3, -4, 5, 2], the model's bones after them; calc_root_bones_with_parent with offset [1, -2, 0.5]
 and rotation [0.5, 0.5, -0.5, 0.5], then calc_non_root_bones, both with the control bit set on every even bone.
 Integer-derived values so that a port builds the same inputs exactly. Each line is `name, bones, digest, attached
-digest` of the float32 bits of the posed arrays. Forge's port (lizardpeter/Rust-test, asset_import/importers/mw2019/src/skin.rs)
+digest` of the float32 bits of the posed arrays. With --anims, instead one line per animation: `animation, model,
+digest` of skin.pose of the zone's model sharing most of its bone names (the first such in asset order) at t = 0.5. Forge's port (lizardpeter/Rust-test, asset_import/importers/mw2019/src/skin.rs)
 prints the same lines with `mw2019_xmodel <zone.ff> --pose-dump`.
 """
 import argparse
@@ -63,6 +64,7 @@ def main():
     ap.add_argument("zone")
     ap.add_argument("oodle")
     ap.add_argument("--fp")
+    ap.add_argument("--anims", action="store_true")
     args = ap.parse_args()
     ff = open(args.zone, "rb").read()
     oodle = Oodle(args.oodle)
@@ -72,6 +74,22 @@ def main():
     else:
         z = load.ZoneLoad(zone.decompress(ff, oodle), ff[:0x88])
     z.load()
+    if args.anims:
+        import xanim
+        models = [(hd, skin.read_model(z.mem.read, hd), skin.bone_name_ids(z.mem.read, hd))
+                  for t, hd, _ in z.assets if z.types[t][0] == "xmodel"]
+        models = [x for x in models if x[1].num_bones > 0]
+        for t, hd, _ in z.assets:
+            if z.types[t][0] != "xanim":
+                continue
+            an = xanim.read_xanim(z.mem.read, hd)
+            names = set(an.names)
+            best = max(models, key=lambda x: len(names & set(x[2])), default=None)
+            if not best or not names & set(best[2]):
+                continue
+            m = skin.pose(best[1], best[2], an, 0.5)
+            print(f"{z.name(hd)}\t{z.name(best[0])}\t{hashlib.sha256(m.tobytes()).hexdigest()}")
+        return
     for t, hd, _ in z.assets:
         if z.types[t][0] != "xmodel":
             continue
