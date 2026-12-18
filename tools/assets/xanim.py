@@ -380,6 +380,32 @@ def divide_by_trans_weight(out):
     return out
 
 
+def calc_parent(children, out, flags=0):
+    """A parent node of plain leaves under the tree's root (1441050D0, then 144104A60), weight 1.
+
+    children: (anim, t, weight, anim_to_model) of the children whose weight is not 0, in sibling order. The parent
+    normalises its children's weights unless its flags (+0x20) have bit 0x20, or bit 0x8000 and the children's
+    weights summed in order stay under 0.999. One child: evaluated straight into `out` at weight 1 when the parent
+    normalises, else at its own weight; nothing more. Several: each at its own weight, then divide_by_trans_weight,
+    either way. Checked against the game (tests/assets/xanim_tree_check.py); a parent below the root (weight other
+    than 1) is not."""
+    normalising = not flags & 0x20
+    if normalising and flags & 0x8000:
+        total, normalising = F32(0), False
+        for c in children:
+            total = F32(total + F32(c[2]))
+            if total >= F32(0.999):
+                normalising = True
+                break
+    if len(children) == 1:
+        anim, t, w, a2m = children[0]
+        calc_parts(anim, t, 1.0 if normalising else w, anim_to_model=a2m, out=out)
+        return out
+    for anim, t, w, a2m in children:
+        calc_parts(anim, t, w, anim_to_model=a2m, out=out)
+    return divide_by_trans_weight(out)
+
+
 def calc_abs_delta(anim: XAnim, t: float, weight: float = 1.0):
     """Root motion from the start to time t (1440E9950): [rot x, y, z, w, weight, pos x, y, z] of float32, the
     rotation as keys x weight / 32767 (not normalised). Only animations whose flags have a 2D (2) or 3D (4) root

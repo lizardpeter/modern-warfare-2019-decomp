@@ -263,22 +263,29 @@ rotation × 1/32767 (+0xA8), translation and transWeight 0, the same values as D
 - XAnim_s: +0x40 + 0x10·index the node type (0 and 1 plain; others go through the table at 1558B0AD8, 14410DAF0).
 
 A leaf (144104C00) evaluates its parts at its weight straight into the buffer it is given (the calculators of
-section 4, 1440FA240 under 256 frames); a parent sums its children there (1441050D0) and then divides **every row
-whose transWeight is not 0 by its transWeight** (144104A60: rotation and translation × 1/transWeight, transWeight
-1). Nothing normalises the rotations: XAnimNormalizeRotTrans (144106640) and the accumulate with rsqrtss (144100A60)
-are for other node kinds, and the skeleton step normalises exactly. xanim.py `divide_by_trans_weight` follows
-144104A60.
+section 4, 1440FA240 under 256 frames). A parent (1441050D0) walks its children whose weight is not 0:
+- it **normalises** their weights unless its flags (+0x20) have bit 0x20, or bit 0x8000 and the children's weights,
+  summed in order, stay under 0.999;
+- **one child**: evaluated straight into the buffer, at the parent's weight when it normalises (so a lone child at
+  0.3 counts as 1), else at the parent's weight × its own; nothing more;
+- **several**: each at its own weight into the buffer, then **every row whose transWeight is not 0 is divided by its
+  transWeight** (144104A60: rotation and translation × 1/transWeight, transWeight 1), whether it normalises or not.
+Children that are parents with flag 0x100 are evaluated after the others; ones with 0x210 stop the walk (not
+covered). Nothing normalises the rotations: XAnimNormalizeRotTrans (144106640) and the accumulate with rsqrtss (144100A60)
+are for other node kinds, and the skeleton step normalises exactly. xanim.py `calc_parent` and
+`divide_by_trans_weight` follow this.
 
-tests/assets/xanim_tree_check.py builds such a tree in the emulator (a parent with one leaf at weight 1, two at 0.6
-and 0.4, or two whose weights do not add up to 1) for every animation of the gun course with the model that shares
-most of its bone names, runs DObjCalcAnimUseStack, and compares with calc_parts of each leaf, divide_by_trans_weight
-and the base pose: **all 72 trees identical bit for bit** (24 animations; the other test zones don't load in
+tests/assets/xanim_tree_check.py builds such a tree in the emulator for every animation of the gun course with the
+model that shares most of its bone names: a parent with one leaf at weight 1, then with parent flags 0, 0x20 and
+0x8000, one leaf at 0.3 and two leaves whose weights add up to 1, to less than 0.999 and to more. It runs
+DObjCalcAnimUseStack and compares with calc_parent and the base pose: **all 384 trees identical bit for bit** (24 animations; the other test zones don't load in
 TU67's emulated loaders, so only the gun course's vehicle animations are covered).
 
 **DObjCalcSkel end to end** (checked). The same check then gives a fresh DObj the tree and runs DObjCalcSkel
 (1440A83B0) itself: it evaluates the tree into the DSkel that sits in the DObj at +0x38 (its matrices are the DObj's
-local matrices, +0xC0) and poses it there in place. skin.py `pose` (the leaf at weight 1, divide_by_trans_weight,
-the base pose, calc_root_bones, calc_non_root_bones) equals it: **all 72 skeletons identical bit for bit**. Forge's
+local matrices, +0xC0) and poses it there in place; for every tree above it equals calc_parent, the base pose,
+calc_root_bones and calc_non_root_bones: **all 384 skeletons identical bit for bit**. skin.py `pose` (one animation
+at weight 1) is that chain. Forge's
 `skin::pose` prints the same digests as `skin_dump.py --anims` (`mw2019_xmodel --anim-pose-dump`): identical on
 all 24 animations of the gun course.
 
@@ -297,7 +304,8 @@ bone**. Each animation bone takes the bone of the same name, or 0xFF where the D
 `anim_to_model` follow this; skin_check.py builds the game's table for every DObj above and looks up each of their
 3,772 bone names: all as ours.
 
-Still to do: other node kinds (blend and additive modes, sync nodes, LODs), and skinning.
+Still to do: nested parents (a parent below the root), children flagged 0x100 / 0x210 (additive and sync
+groups), LODs, and skinning.
 
 ## 6. Forge
 

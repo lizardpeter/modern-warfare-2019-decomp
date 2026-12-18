@@ -6,11 +6,10 @@
 
 For pairs of an xmodel and an animation of the zone that share bone names, a DObj of the one model is given a tree
 built by hand in the layout TU67's code reads (docs/assets/animations.md 5): a root parent XAnimInfo with one leaf
-child (the animation at weight 1, time t), with two leaf children of weights 0.6 and 0.4, or with two whose weights
-do not add up to 1 (0.3 + 0.15, 0.45 + 0.25). The game's DObjCalcAnimUseStack (1440A7C90) evaluates it; the result
-must equal, bit for bit: xanim.calc_parts of each leaf at its weight into zeroed matrices through
-skin.anim_to_model, xanim.divide_by_trans_weight (the parent, 144104A60), then the base pose (skin.base_pose) for
-every bone the animation did not write.
+child at weight 1, and then for parent flags 0, 0x20 and 0x8000 one child at 0.3 and two children whose weights add
+up to 1, to less than 0.999 and to more. The game's DObjCalcAnimUseStack (1440A7C90) evaluates it; the result must
+equal, bit for bit: xanim.calc_parent into zeroed matrices through skin.anim_to_model, then the base pose
+(skin.base_pose) for every bone the animation did not write.
 """
 import argparse
 import struct
@@ -43,7 +42,8 @@ def bits(indices):
     return struct.pack("<8I", *words)
 
 
-def info(first_child=0, next_sibling=0, parent=0, weight=0.0, anim_to_model=0, parts=0, time=0.0, anim_index=0):
+def info(first_child=0, next_sibling=0, parent=0, weight=0.0, anim_to_model=0, parts=0, time=0.0, anim_index=0,
+         flags=None):
     b = bytearray(INFO)
     struct.pack_into("<H", b, 0x06, anim_index)
     struct.pack_into("<H", b, 0x0A, next_sibling)
@@ -51,6 +51,8 @@ def info(first_child=0, next_sibling=0, parent=0, weight=0.0, anim_to_model=0, p
     struct.pack_into("<H", b, 0x0E, parent)
     struct.pack_into("<QQf", b, 0x18, anim_to_model, parts, time)
     struct.pack_into("<f", b, 0x3C, weight)
+    if flags is not None:
+        struct.pack_into("<I", b, 0x20, flags)                  # a parent's flags share the parts' slot
     return bytes(b)
 
 
@@ -177,20 +179,17 @@ def main():
         a2m_rec[:0x20] = bits(i for i in a2m if i != 0xFF)
         struct.pack_into(f"<{len(a2m)}H", a2m_rec, 0x24, *a2m)
         mu.mem_write(a2m_at, bytes(a2m_rec))
-        for case in ("one", "two", "partial"):
-            t = float(F32(rng.uniform(0, 1)))
-            if case == "one":
-                entries = [info(first_child=2, weight=1.0),
-                           info(parent=1, weight=1.0, anim_to_model=a2m_at, parts=ha, time=t, anim_index=1)]
-                leaves = [(1.0, t)]
-            else:
-                t2 = float(F32(rng.uniform(0, 1)))
-                w1, w2 = (0.6, 0.4) if case == "two" else (0.3, 0.15) if checked % 2 else (0.45, 0.25)
-                entries = [info(first_child=2, weight=1.0),
-                           info(parent=1, next_sibling=3, weight=w1, anim_to_model=a2m_at, parts=ha, time=t,
-                                anim_index=1),
-                           info(parent=1, weight=w2, anim_to_model=a2m_at, parts=ha, time=t2, anim_index=2)]
-                leaves = [(w1, t), (w2, t2)]
+        cases = [(0, (1.0,))] + [(f, ws) for f in (0, 0x20, 0x8000)
+                                 for ws in ((0.3,), (0.6, 0.4), (0.3, 0.15), (0.5, 0.6), (0.7, 0.35))]
+        for flags, ws in cases:
+            case = "one" if ws == (1.0,) and flags == 0 else f"{flags:#x} {ws}"
+            times = [float(F32(rng.uniform(0, 1))) for _ in ws]
+            t = times[0]
+            entries = [info(first_child=2, weight=1.0, flags=flags)]
+            for k, (w, tt) in enumerate(zip(ws, times)):
+                entries.append(info(parent=1, next_sibling=3 + k if k + 1 < len(ws) else 0, weight=w,
+                                    anim_to_model=a2m_at, parts=ha, time=tt, anim_index=1 + k))
+            leaves = [(w, tt) for w, tt in zip(ws, times)]
             mu.mem_write(infos_at, b"\0" * INFO + b"".join(entries))
             tree = bytearray(0x20)
             struct.pack_into("<QH", tree, 0, xanims_at, 1)        # anims, root XAnimInfo 1; owner 0, no update
@@ -215,9 +214,7 @@ def main():
             game_skel = np.frombuffer(read(mats_at, 0x20 * nb), dtype=F32).reshape(-1, 8)
 
             out = np.zeros((256, 8), F32)
-            for w, tt in leaves:
-                xanim.calc_parts(an, tt, w, anim_to_model=a2m, out=out)
-            xanim.divide_by_trans_weight(out)
+            xanim.calc_parent([(an, tt, w, a2m) for w, tt in leaves], out, flags)
             want = out[:nb].copy()
             base = skin.base_pose(model)
             driven = {i for i in a2m if i != 0xFF}
