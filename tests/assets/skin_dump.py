@@ -11,7 +11,8 @@ bit set. Then the same pose attached: bone 0 a first matrix [0.5, 0.5, 0.5, -0.5
 and rotation [0.5, 0.5, -0.5, 0.5], then calc_non_root_bones, both with the control bit set on every even bone.
 Integer-derived values so that a port builds the same inputs exactly. Each line is `name, bones, digest, attached
 digest` of the float32 bits of the posed arrays. With --anims, instead one line per animation: `animation, model,
-digest` of skin.pose of the zone's model sharing most of its bone names (the first such in asset order) at t = 0.5. Forge's port (lizardpeter/Rust-test, asset_import/importers/mw2019/src/skin.rs)
+digest` of skin.pose of the zone's model sharing most of its bone names (the first such in asset order) at t = 0.5, and a second digest over
+skin.pose_tree of fixed_trees: that animation and the next one of the zone, nested, blended and additive. Forge's port (lizardpeter/Rust-test, asset_import/importers/mw2019/src/skin.rs)
 prints the same lines with `mw2019_xmodel <zone.ff> --pose-dump`.
 """
 import argparse
@@ -59,6 +60,24 @@ def all_bits(lo, hi):
     return all_bits_where(lo, hi, lambda i: True)
 
 
+def fixed_trees(a, b):
+    """Trees of two animations (each an (anim, anim_to_model)): three shapes for every parent flag and child kind."""
+    import xanim
+    P = xanim.Node
+
+    def leaf(x, w, t):
+        return P(w, x[0], t, x[1])
+    for flags in (0, 0x20, 0x8000):
+        for kind in (0, 0x100, 0x10, 0x210, 0x200):
+            k = flags | kind
+            yield P(1.0, children=[leaf(a, 0.6, 0.25), P(0.7, children=[leaf(b, 0.5, 0.5), leaf(a, 0.2, 0.75)], flags=k),
+                                   P(0.3, children=[leaf(a, 0.4, 0.125), leaf(b, 0.9, 0.625)], flags=k)], flags=flags)
+            yield P(1.0, children=[leaf(a, 0.5, 0.25), P(0.5, children=[
+                leaf(a, 0.7, 0.5), leaf(b, 0.2, 0.75), P(0.6, children=[leaf(b, 0.8, 0.375)], flags=k)], flags=flags)])
+            yield P(1.0, children=[P(0.7, children=[leaf(a, 0.5, 0.5), P(
+                0.6, children=[leaf(a, 0.4, 0.25), leaf(b, 0.3, 1.0)], flags=flags)], flags=k)])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("zone")
@@ -79,16 +98,18 @@ def main():
         models = [(hd, skin.read_model(z.mem.read, hd), skin.bone_name_ids(z.mem.read, hd))
                   for t, hd, _ in z.assets if z.types[t][0] == "xmodel"]
         models = [x for x in models if x[1].num_bones > 0]
-        for t, hd, _ in z.assets:
-            if z.types[t][0] != "xanim":
-                continue
-            an = xanim.read_xanim(z.mem.read, hd)
+        anims = [(hd, xanim.read_xanim(z.mem.read, hd)) for t, hd, _ in z.assets if z.types[t][0] == "xanim"]
+        for i, (hd, an) in enumerate(anims):
             names = set(an.names)
             best = max(models, key=lambda x: len(names & set(x[2])), default=None)
             if not best or not names & set(best[2]):
                 continue
             m = skin.pose(best[1], best[2], an, 0.5)
-            print(f"{z.name(hd)}\t{z.name(best[0])}\t{hashlib.sha256(m.tobytes()).hexdigest()}")
+            two = [(x, skin.bone_map(best[2], x)) for x in (an, anims[(i + 1) % len(anims)][1])]
+            h = hashlib.sha256()
+            for root in fixed_trees(*two):
+                h.update(skin.pose_tree(best[1], root).tobytes())
+            print(f"{z.name(hd)}\t{z.name(best[0])}\t{hashlib.sha256(m.tobytes()).hexdigest()}\t{h.hexdigest()}")
         return
     for t, hd, _ in z.assets:
         if z.types[t][0] != "xmodel":

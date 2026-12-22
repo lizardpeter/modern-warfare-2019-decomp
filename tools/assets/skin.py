@@ -5,11 +5,9 @@ The rules and their evidence are in docs/assets/animations.md (section 5). A DOb
 [quat x, y, z, w, trans x, y, z, transWeight] in float32.
 
 - base_pose(model): DObjCalcBaseAnim (1440A7CE0) for one model, every part bit set.
-- normalize_rot_trans(mats): XAnimNormalizeRotTrans (144106640), with an exact 1/sqrt where the game uses rsqrtss
-  (an approximation whose low bits depend on the CPU), so equal to the game's only to that precision.
 - calc_root_bones(model, mats, min_bone): CalcSkelRootBonesNoParentOrDuplicate (1440A71F0; Xbox 1418C7DE0): the same
   exact normalisation as below, transWeight 2, translation as it is.
-- pose(model, names, anim, t): one animation on a model through the whole chain (DObjCalcSkel); checked.
+- pose_tree(model, root), pose(model, names, anim, t): an animation tree, or one animation on a model through the whole chain (DObjCalcSkel); checked.
 - name_map(models_names), anim_to_model(anim_names, names): the DObj's XModelNameMap (1440EE990) and XAnimGetAnimMap
   (1440ECE40): animation bones to DObj bones by name, a duplicate name to its first bone, 0xFF where there is none.
 - calc_root_bones_with_parent(model, mats, ...): CalcSkelRootBonesWithParent (1440A72C0): roots attached to a
@@ -74,24 +72,18 @@ def anim_to_model(anim_names, names):
     return [names.get(n, 0xFF) for n in anim_names]
 
 
-def pose(model, names, anim, t):
-    """The model posed by one animation at normalised time t, as DObjCalcSkel (1440A83B0) does it for a DObj of the
-    model whose tree is a parent with the animation as its one child at weight 1: the animation's parts into zeroed
-    matrices through anim_to_model, the parent's divide by transWeight (144104A60), the base pose for every bone the
-    animation leaves alone (DObjCalcAnim 144102B70), then the roots and the other bones. `names` are the model's
-    bone names in the same form as anim.names (script-string ids or strings). Checked against the game:
+def pose_tree(model, root):
+    """The model posed by an animation tree (xanim.Node, its leaves' anim_to_model from bone_map), as DObjCalcSkel
+    (1440A83B0) does it for a DObj of the model: xanim.evaluate, the base pose for every bone the tree leaves alone
+    (DObjCalcAnim 144102B70), then the roots and the other bones. Checked against the game:
     tests/assets/xanim_tree_check.py."""
     import xanim
-    a2m = anim_to_model(anim.names, name_map([names]))
-    out = np.zeros((256, 8), F32)
-    xanim.calc_parts(anim, t, 1.0, anim_to_model=a2m, out=out)
-    xanim.divide_by_trans_weight(out)
     nb, nr = model.num_bones, model.num_roots
-    m = out[:nb].copy()
     base = base_pose(model)
-    driven = set(a2m)
+    written = set()
+    m = xanim.evaluate(root, 256, base, written)[:nb]
     for i in range(nb):
-        if i not in driven:
+        if i not in written:
             m[i] = base[i]
     calc_root_bones(model, m, 0)
     words = [0] * 8
@@ -99,6 +91,19 @@ def pose(model, names, anim, t):
         words[i >> 5] |= 0x80000000 >> (i & 31)
     calc_non_root_bones(model, m, nr, struct.pack("<8I", *words))
     return m
+
+
+def bone_map(names, anim):
+    """The animation's bones to the bones of a model with these names."""
+    return anim_to_model(anim.names, name_map([names]))
+
+
+def pose(model, names, anim, t):
+    """pose_tree for one animation at weight 1 and normalised time t. `names` are the model's bone names in the same
+    form as anim.names (script-string ids or strings)."""
+    import xanim
+    leaf = xanim.Node(1.0, anim, t, bone_map(names, anim))
+    return pose_tree(model, xanim.Node(1.0, children=[leaf]))
 
 
 def bit(bits, i):
@@ -111,20 +116,6 @@ def base_pose(model):
     m[: model.num_roots, 3] = ONE
     m[model.num_roots:, :4] = model.quats.astype(F32) * QUAT_SCALE
     return m
-
-
-def normalize_rot_trans(mats, weight=ONE):
-    """Rotation x (1/sqrt(|q|^2) x weight), |q|^2 as (w^2 + z^2) + (x^2 + y^2); translation x weight / transWeight,
-    transWeight = weight; each skipped at 0. The game's 1/sqrt is rsqrtss (see the module notes)."""
-    for m in mats:
-        d = (m[3] * m[3] + m[2] * m[2]) + (m[0] * m[0] + m[1] * m[1])
-        if d != 0:
-            m[:4] = m[:4] * (F32(1.0 / np.sqrt(np.float64(d))) * weight)
-        if m[7] != 0:
-            s = weight / m[7]
-            m[4:7] = s * m[4:7]
-            m[7] = weight
-    return mats
 
 
 def _mul(p, l):

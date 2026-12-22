@@ -302,7 +302,9 @@ local matrices, +0xC0) and poses it there in place; for every tree above it equa
 calc_root_bones and calc_non_root_bones: **all 384 skeletons identical bit for bit**. skin.py `pose` (one animation
 at weight 1) is that chain. Forge's
 `skin::pose` prints the same digests as `skin_dump.py --anims` (`mw2019_xmodel --anim-pose-dump`): identical on
-all 24 animations of the gun course.
+all 24 animations of the gun course. The same dumps carry a second digest over 45 trees of two animations each
+(`fixed_trees`: nested, blended and additive), posed by skin.py `pose_tree` and Forge's `skin::pose_tree`
+(`src/tree.rs`): identical too.
 
 Two models in one DObj go through DObjCalcSkel the same way (checked): the name map spans both, so one animation
 drives bones of either; each model's bones follow the previous model's; the second model's roots are posed free

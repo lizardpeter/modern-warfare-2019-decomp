@@ -83,15 +83,6 @@ def flatten(root):
     return out
 
 
-def driven_by(node):
-    """The bones a tree writes: a node with no ordinary child plays none of its additive ones."""
-    if node.anim is not None:
-        return {i for i in node.anim_to_model if i != 0xFF}
-    if not node.children or node.children[0].flagged(0x210):
-        return set()
-    return set().union(*(driven_by(c) for c in node.children))
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("exe")
@@ -358,8 +349,8 @@ def main():
                 emu.call(DOBJ_CALC_ANIM_USE_STACK, obj_at, part_at, 0)
                 game = np.frombuffer(read(mats_at, 0x20 * nb), dtype=F32).reshape(-1, 8)
                 base = skin.base_pose(model)
-                want = xanim.evaluate(root, 256, base)[:nb]
-                driven = driven_by(root)
+                driven = set()
+                want = xanim.evaluate(root, 256, base, driven)[:nb]
                 other_bones += bool(driven - set(a2m))
                 for i in range(nb):
                     if i not in driven:

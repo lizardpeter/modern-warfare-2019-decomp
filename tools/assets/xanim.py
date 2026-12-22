@@ -612,14 +612,14 @@ def _calc_ordinary(node, weight, multi, buf, mode, base, written, kids):
         divide_by_trans_weight(buf.data)
     elif temp is buf:
         if normalising:
-            _normalize_rows(buf.data, weight)
+            normalize_rot_trans(buf.data, weight)
         elif F32(weight) != F32(1):
             buf.data *= F32(weight)
     else:
         (accumulate, accumulate_blend, accumulate_additive)[mode](temp.data, buf.data, weight, normalising)
 
 
-def _normalize_rows(rows, w):
+def normalize_rot_trans(rows, w):
     """XAnimNormalizeRotTrans (144106640) on every row, weight w (its 1/sqrt is rsqrtss)."""
     w = F32(w)
     for m in rows:
@@ -632,13 +632,14 @@ def _normalize_rows(rows, w):
             m[7] = w
 
 
-def evaluate(root, rows, base=None):
+def evaluate(root, rows, base=None, written=None):
     """The tree under `root` (a parent) into `rows` zeroed matrices, as DObjCalcAnim's XAnimCalc call does (weight 1,
     not part of a parent's sum). `base`: the DObj's base pose (skin.base_pose), which goes under the bones only an
-    additive group drives; needed when the tree has one. Node types other than 0 and 1, and LODs, are not
+    additive group drives; needed when the tree has one. `written`: a set that
+    gets the rows the tree wrote. Node types other than 0 and 1, and LODs, are not
     covered."""
     out = np.zeros((rows, 8), F32)
-    _calc(root, F32(1), False, _Buffer(out), 0, base, set())
+    _calc(root, F32(1), False, _Buffer(out), 0, base, set() if written is None else written)
     return out
 
 
