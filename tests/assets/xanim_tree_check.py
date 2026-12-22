@@ -83,6 +83,15 @@ def flatten(root):
     return out
 
 
+def driven_by(node):
+    """The bones a tree writes: a node with no ordinary child plays none of its additive ones."""
+    if node.anim is not None:
+        return {i for i in node.anim_to_model if i != 0xFF}
+    if not node.children or node.children[0].flagged(0x210):
+        return set()
+    return set().union(*(driven_by(c) for c in node.children))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("exe")
@@ -271,8 +280,8 @@ def main():
                     print(f"{emu.name(hm)} / {emu.name(ha)} ({case}, t {t}): {len(bad)} bones differ, first "
                           f"{bad[0]} ({'driven' if bad[0] in driven else 'base'}): game {game[bad[0]]} "
                           f"ours {want[bad[0]]}")
-    # nested parents: xanim.evaluate against the game
-    nested = nested_failed = 0
+    # nested parents, blended (0x100) and additive (0x10, 0x200) ones: xanim.evaluate against the game
+    nested = nested_failed = other_bones = 0
     for (hm, model, mnames), (ha, an) in pairs:
         nb = model.num_bones
         a2m = skin.anim_to_model(an.names, skin.name_map([mnames]))
@@ -285,6 +294,19 @@ def main():
             n = xanim.Node(w, an, float(F32(rng.uniform(0, 1))), a2m)
             n.a2m_at, n.parts = a2m_at, ha
             return n
+
+        # another animation, the one driving most bones of the model that this one leaves alone
+        others = [(h, x, skin.anim_to_model(x.names, skin.name_map([mnames]))) for h, x in anims]
+        other = max(others, key=lambda x: len(set(x[2]) - set(a2m) - {0xFF}))
+        rec = bytearray(0x24 + 2 * 256)
+        rec[:0x20] = bits(i for i in other[2] if i != 0xFF)
+        struct.pack_into(f"<{len(other[2])}H", rec, 0x24, *other[2])
+        mu.mem_write(a2m_at + 0x400, bytes(rec))
+
+        def leaf2(w):
+            n = xanim.Node(w, other[1], float(F32(rng.uniform(0, 1))), other[2])
+            n.a2m_at, n.parts = a2m_at + 0x400, other[0]
+            return n
         P = xanim.Node
         for pf in (0, 0x20):
             for label, root in (
@@ -296,7 +318,29 @@ def main():
                     ("two parents", P(1.0, children=[P(0.7, children=[leaf(0.2), leaf(0.9)], flags=pf),
                                                      P(0.5, children=[leaf(0.5), leaf(0.5)])])),
                     ("deep", P(1.0, children=[leaf(0.25), P(0.75, children=[
-                        leaf(0.5), P(0.5, children=[leaf(0.3), leaf(0.6)], flags=pf)])]))):
+                        leaf(0.5), P(0.5, children=[leaf(0.3), leaf(0.6)], flags=pf)])])),
+                    *((f"{kind:#x} {shape}", P(1.0, children=[*ordinary, *flagged]))
+                      for kind in (0x100, 0x10, 0x210, 0x200)
+                      for shape, ordinary, flagged in (
+                          ("one leaf", [leaf(0.8)], [P(0.4, children=[leaf(1.0)], flags=pf | kind)]),
+                          ("one partial leaf", [leaf(0.8)], [P(0.4, children=[leaf(0.7)], flags=pf | kind)]),
+                          ("two leaves", [leaf(0.6), leaf(0.3)],
+                           [P(0.7, children=[leaf(0.5), leaf(0.2)], flags=pf | kind)]),
+                          ("two groups", [leaf(1.0)], [P(0.7, children=[leaf(0.5), leaf(0.2)], flags=pf | kind),
+                                                       P(0.3, children=[leaf(0.4), leaf(0.9)], flags=pf | kind)]),
+                          ("nested", [leaf(1.0)], [P(0.7, children=[leaf(0.5), P(
+                              0.6, children=[leaf(0.4), leaf(0.3)], flags=pf)], flags=pf | kind)]),
+                          ("alone", [], [P(0.7, children=[leaf(0.5), leaf(0.2)], flags=pf | kind)]))),
+                    *((f"{kind:#x} other bones", P(1.0, children=[
+                        leaf(0.7), P(0.6, children=[leaf2(0.8), leaf(0.3)], flags=pf | kind)]))
+                      for kind in (0, 0x100, 0x10, 0x210)),
+                    ("blended then a leaf", P(1.0, children=[leaf(0.6), P(0.4, children=[leaf(1.0)], flags=pf | 0x100),
+                                                             leaf(0.3)])),
+                    ("all kinds", P(1.0, children=[leaf(0.6), leaf(0.4), P(0.5, children=[leaf(1.0)], flags=0x100),
+                                                   P(0.5, children=[leaf(0.6)], flags=pf | 0x10),
+                                                   P(0.8, children=[leaf(0.6), leaf(0.7)], flags=pf | 0x210)])),
+                    ("additive below the root", P(1.0, children=[leaf(0.5), P(0.5, children=[
+                        leaf(0.7), leaf(0.2), P(0.6, children=[leaf(0.8)], flags=0x210)], flags=pf)]))):
                 mu.mem_write(infos_at, b"\0" * INFO + b"".join(flatten(root)))
                 tree = bytearray(0x20)
                 struct.pack_into("<QH", tree, 0, xanims_at, 1)
@@ -313,10 +357,12 @@ def main():
                 mu.mem_write(part_at, bits(range(nb)))
                 emu.call(DOBJ_CALC_ANIM_USE_STACK, obj_at, part_at, 0)
                 game = np.frombuffer(read(mats_at, 0x20 * nb), dtype=F32).reshape(-1, 8)
-                want = xanim.evaluate(root, 256)[:nb]
                 base = skin.base_pose(model)
+                want = xanim.evaluate(root, 256, base)[:nb]
+                driven = driven_by(root)
+                other_bones += bool(driven - set(a2m))
                 for i in range(nb):
-                    if i not in set(a2m):
+                    if i not in driven:
                         want[i] = base[i]
                 nested += 1
                 if want.tobytes() != game.tobytes():
@@ -325,7 +371,7 @@ def main():
                         bad = np.nonzero((want.view(np.uint32) != game.view(np.uint32)).any(1))[0]
                         print(f"{emu.name(ha)} {label} (flags {pf:#x}): {len(bad)} bones differ, first {bad[0]}: "
                               f"game {game[bad[0]]} ours {want[bad[0]]}")
-    print(f"{nested} nested trees, {nested_failed} differ")
+    print(f"{nested} nested trees ({other_bones} with two animations of different bones), {nested_failed} differ")
     failed += nested_failed
     print(f"{checked} trees, {failed} differ")
     print(f"{skeletons} skeletons through DObjCalcSkel, {skel_failed} differ")

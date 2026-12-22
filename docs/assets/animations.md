@@ -270,8 +270,7 @@ section 4, 1440FA240 under 256 frames). A parent (1441050D0) walks its children 
   0.3 counts as 1), else at the parent's weight × its own; nothing more;
 - **several**: each at its own weight into the buffer, then **every row whose transWeight is not 0 is divided by its
   transWeight** (144104A60: rotation and translation × 1/transWeight, transWeight 1), whether it normalises or not.
-Children that are parents with flag 0x100 are evaluated after the others; ones with 0x210 stop the walk (not
-covered).
+Children that are parents may be flagged 0x100 (blended) or 0x10 / 0x200 (additive): see below.
 
 **Nested parents** (checked). Each buffer carries a "not yet written" flag and a use count (the record at
 XAnimCalc's +0x30 argument: pointer, count, flag at +0xC). A parent with several children evaluates them into its
@@ -287,7 +286,7 @@ The hemisphere test is the sign bit of (d0·s0 + d1·s1) + (d2·s2 + d3·s3). Bo
 real CPU computes as a ~12-bit approximation that differs between CPUs; the emulator computes 1/sqrt in float32
 (xanim.py `rsqrt`). xanim.py `evaluate` follows all of this for trees of plain parents and leaves;
 xanim_tree_check.py runs five nested shapes (a lone parent, a parent before or after a leaf, two parents, three
-levels), its inner parent normalising or not, for every animation: **all 240 trees identical bit for bit**. Nothing normalises the rotations: XAnimNormalizeRotTrans (144106640) and the accumulate with rsqrtss (144100A60)
+levels), its inner parent normalising or not, for every animation: all identical bit for bit. Nothing normalises the rotations: XAnimNormalizeRotTrans (144106640) and the accumulate with rsqrtss (144100A60)
 are for other node kinds, and the skeleton step normalises exactly. xanim.py `calc_parent` and
 `divide_by_trans_weight` follow this.
 
@@ -320,7 +319,28 @@ bone**. Each animation bone takes the bone of the same name, or 0xFF where the D
 `anim_to_model` follow this; skin_check.py builds the game's table for every DObj above and looks up each of their
 3,772 bone names: all as ours.
 
-Still to do: children flagged 0x100 / 0x210 (additive and sync groups), LODs, and skinning.
+**Blended and additive children** (checked). The flags (+0x20) of a child that is a parent say how the node above it
+takes it in; a leaf has none. Children of weight 0 are skipped throughout.
+- **Additive, 0x10 or 0x200**: the first such child ends the ordinary children, and every sibling from it on belongs
+  to the additive groups. Once the ordinary ones are done, 1441049A0 runs 144104710 twice: the 0x200 children, then
+  all the others. Each group goes into a fresh buffer, a 0x200 child multiplied on (mode 2), the others summed (mode
+  0); the bones the group is the first to write get the base pose (144106EA0); then 144103A80 applies the buffer at
+  the node's weight w: rotation s, whose length is its weight, becomes n = s/|s| with xyz × k and w moved from ±1
+  (n.w's sign) by k = w·|s|, and is multiplied on (acc × it, no normalising); translation + w·s, transWeight kept.
+- **A node with no ordinary child of weight plays none of its additive ones**: 1441050D0 then returns 0 (1441053F8)
+  and they are never evaluated (records/bugs.tsv B0003).
+- **Blended, 0x100**: the ordinary children are summed without them; then, from the first 0x100 child on, *every*
+  later ordinary child is blended in (mode 1), so an unflagged child after a blended one counts twice. The first
+  child is summed whatever its flags.
+The mode goes down with a lone child, and a node of several children in a fresh buffer adds it by mode (normalising /
+not): 144101290 / 144101800 blend (by w; else by |s|·w and transWeight·w; their 1/sqrt is exact), 1441008A0 /
+1441011E0 multiply on (components that are exactly 0 count as the identity's; 1441008A0 uses rsqrtss). xanim.py
+`evaluate` covers it; xanim_tree_check.py adds six shapes for each of 0x100, 0x10, 0x210 and 0x200, mixtures, an
+additive child below the root, and trees of two animations that drive different bones: **all 1,728 trees identical
+bit for bit** (the plain nested ones included). The meaning of 0x10 against 0x200 alone in the game's scripts is not
+known; only their handling here is.
+
+Still to do: other node types (XAnim_s +0x40 other than 0 and 1), LODs, and skinning.
 
 ## 6. Forge
 

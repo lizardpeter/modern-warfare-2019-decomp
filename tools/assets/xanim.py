@@ -207,11 +207,16 @@ def _apply_rotation(out, b, v, w):
     length = np.sqrt((u[0] * u[0] + u[1] * u[1]) + (u[2] * u[2] + u[3] * u[3]), dtype=F32)
     n = [u[j] / length for j in range(4)]
     a = [IDENTITY[j] if out[b, j] == 0 else out[b, j] for j in range(4)]
+    _multiply_on(out[b], a, n)
+
+
+def _multiply_on(row, a, n):
+    """row's rotation = a * n, as 1440F57D0, 1441008A0, 144103950 and 144103A80 all order it."""
     d = (n[0] * a[0] + n[1] * a[1]) + (n[2] * a[2] + F32(0.0))
-    out[b, 0] = (n[2] * a[1] - n[1] * a[2]) + (a[3] * n[0] + n[3] * a[0])
-    out[b, 1] = (n[0] * a[2] - n[2] * a[0]) + (a[3] * n[1] + n[3] * a[1])
-    out[b, 2] = (n[1] * a[0] - n[0] * a[1]) + (a[3] * n[2] + n[3] * a[2])
-    out[b, 3] = a[3] * n[3] - d
+    row[0], row[1], row[2], row[3] = ((n[2] * a[1] - n[1] * a[2]) + (a[3] * n[0] + n[3] * a[0]),
+                                      (n[0] * a[2] - n[2] * a[0]) + (a[3] * n[1] + n[3] * a[1]),
+                                      (n[1] * a[0] - n[0] * a[1]) + (a[3] * n[2] + n[3] * a[2]),
+                                      a[3] * n[3] - d)
 
 
 def _blend_rotation(out, b, v, w):
@@ -447,6 +452,79 @@ def accumulate(src, dst, w, normalise):
     return dst
 
 
+def _scaled_delta_on(s, d, w, a):
+    """An additive rotation s, whose length is its weight, multiplied onto a into d (144103950; inlined in
+    144103A80): s to unit length n, x y z times k = w * |s|, w blended from +-1 (n.w's sign) by k."""
+    if (s[3] * s[3] + s[2] * s[2]) + (s[0] * s[0] + s[1] * s[1]) == 0:
+        return
+    length = np.sqrt((s[0] * s[0] + s[1] * s[1]) + (s[2] * s[2] + s[3] * s[3]), dtype=F32)
+    n = [s[j] / length for j in range(4)]
+    k = w * length
+    one = np.copysign(F32(1), n[3])
+    _multiply_on(d, a, [k * n[0], k * n[1], k * n[2], (n[3] - one) * k + one])
+
+
+def _identity_for_zero(d):
+    return [IDENTITY[j] if d[j] == 0 else d[j] for j in range(4)]
+
+
+def apply_additive(src, dst, w):
+    """An additive group's buffer onto the node's own (144103A80): rotation as _scaled_delta_on, translation
+    dst + w * src; transWeight is left as it is."""
+    w = F32(w)
+    for s, d in zip(src, dst):
+        _scaled_delta_on(s, d, w, [d[j] for j in range(4)])
+        for j in range(4, 7):
+            d[j] = w * s[j] + d[j]
+    return dst
+
+
+def accumulate_blend(src, dst, w, normalise):
+    """mode 1: dst blended toward src (1/sqrt exact here). normalise (144101290): by w. Otherwise (144101800): the
+    rotation by |src| * w, the translation by transWeight * w."""
+    w = F32(w)
+    for i, s in enumerate(src):
+        n = (s[3] * s[3] + s[2] * s[2]) + (s[0] * s[0] + s[1] * s[1])
+        if n != 0:
+            length = np.sqrt(n, dtype=F32)
+            r = F32(1) / length
+            _blend_rotation(dst, i, [r * s[j] for j in range(4)], w if normalise else length * w)
+        if s[7] != 0:
+            r = F32(1) / s[7]
+            _blend_translation(dst, i, [r * s[4], r * s[5], r * s[6], F32(1)], w if normalise else s[7] * w)
+    return dst
+
+
+def accumulate_additive(src, dst, w, normalise):
+    """mode 2: src multiplied onto dst, whose components that are exactly 0 count as the identity's. normalise
+    (1441008A0): src to unit length (rsqrtss), then as a leaf's additive key (_apply_rotation); translation x
+    w / transWeight, transWeight + w. Otherwise (1441011E0): _scaled_delta_on; translation and transWeight x w."""
+    w = F32(w)
+    for i, s in enumerate(src):
+        d = dst[i]
+        if normalise:
+            n = (s[3] * s[3] + s[2] * s[2]) + (s[0] * s[0] + s[1] * s[1])
+            if n != 0:
+                r = rsqrt(n)
+                _apply_rotation(dst, i, [r * s[j] for j in range(4)], w)
+            if s[7] != 0:
+                f = F32(w / s[7])
+                for j in range(4, 7):
+                    d[j] = f * s[j] + d[j]
+                d[7] = w + d[7]
+        else:
+            a = _identity_for_zero(d)
+            for j in range(4):
+                d[j] = a[j]
+            _scaled_delta_on(s, d, w, a)
+            for j in range(4, 8):
+                d[j] = w * s[j] + d[j]
+    return dst
+
+
+BLEND, ADDITIVE, ADDITIVE_IN_ORDER = 0x100, 0x10, 0x200     # a parent's flags, read by the node above it
+
+
 class Node:
     """An XAnimInfo for evaluate(): a leaf (anim, t, anim_to_model) or a parent (children, flags), with its weight."""
 
@@ -454,56 +532,91 @@ class Node:
         self.weight, self.anim, self.t, self.anim_to_model = weight, anim, t, anim_to_model
         self.children, self.flags = list(children), flags
 
+    def flagged(self, bits):
+        """Only a parent has flags (a leaf keeps its XAnimParts in their place)."""
+        return self.anim is None and bool(self.flags & bits)
+
 
 class _Buffer:
     def __init__(self, data):
-        self.data, self.init, self.count = data, True, 1
+        self.data, self.init = data, True
+
+    def begin(self):
+        if self.init:
+            self.data[:] = 0
+            self.init = False
 
 
-def _calc(node, weight, multi, buf):
-    """XAnimCalc (144104360) for a leaf or a plain parent."""
+def _calc(node, weight, multi, buf, mode, base, written):
+    """XAnimCalc (144104360) for a leaf or a parent: its ordinary and blended children (1441050D0), then its
+    additive ones (1441049A0), the 0x200 group before the others."""
     if node.anim is not None:
-        if buf.init:
-            buf.data[:] = 0
-            buf.init = False
-        calc_parts(node.anim, node.t, float(weight), anim_to_model=node.anim_to_model, out=buf.data)
+        buf.begin()
+        calc_parts(node.anim, node.t, float(weight), anim_to_model=node.anim_to_model, mode=mode, out=buf.data)
+        written.update(i for i in node.anim_to_model if i != 0xFF)
         return
-    kids = [c for c in node.children if c.weight != 0]
+    kids = node.children
+    first = next((i for i, c in enumerate(kids) if c.weight != 0 and c.flagged(ADDITIVE | ADDITIVE_IN_ORDER)),
+                 len(kids))
+    ordinary = [c for c in kids[:first] if c.weight != 0]
+    _calc_ordinary(node, weight, multi, buf, mode, base, written, ordinary)
+    if not ordinary:
+        return                                                  # 1441053F8 returns 0: the additive ones never run
+    for in_order in (True, False):
+        group = [c for c in kids[first:] if c.weight != 0 and c.flagged(ADDITIVE_IN_ORDER) == in_order]
+        if not group:
+            continue
+        temp, before = _Buffer(np.zeros_like(buf.data)), set(written)
+        for c in group:
+            _calc(c, c.weight, True, temp, 2 if in_order else 0, base, written)
+        if not temp.init:
+            for i in written - before:                          # 144106EA0: nothing under them yet
+                buf.data[i] = base[i]
+            apply_additive(temp.data, buf.data, weight)
+
+
+def _calc_ordinary(node, weight, multi, buf, mode, base, written, kids):
+    """1441050D0: `kids` are the children of weight other than 0 before the first additive one."""
     if not kids:
-        if buf.init:
-            buf.data[:] = 0
-            buf.init = False
+        buf.begin()
         return
     normalising = not node.flags & 0x20
     if normalising and node.flags & 0x8000:
         total, normalising = F32(0), False
-        for c in kids:
+        for c in node.children:
+            if c.flagged(ADDITIVE | ADDITIVE_IN_ORDER):
+                break
+            if c.flagged(BLEND):
+                continue
             total = F32(total + F32(c.weight))
             if total >= F32(0.999):
                 normalising = True
                 break
     if len(kids) == 1:
-        _calc(kids[0], weight if normalising else F32(F32(weight) * F32(kids[0].weight)), multi, buf)
+        _calc(kids[0], weight if normalising else F32(F32(weight) * F32(kids[0].weight)), multi, buf, mode, base,
+              written)
         return
-    if buf.init:
-        temp = buf
-        buf.count += 1
-    else:
-        temp = _Buffer(np.zeros_like(buf.data))
-    for c in kids:
-        _calc(c, c.weight, True, temp)
+    temp = buf if buf.init else _Buffer(np.zeros_like(buf.data))
+    # the first child is summed whatever its flags; from the first blended one after it on, every child is blended
+    # in once the sum is done (an unflagged one among them is then in both)
+    for i, c in enumerate(kids):
+        if i == 0 or not c.flagged(BLEND):
+            _calc(c, c.weight, True, temp, 0, base, written)
+    blend = next((i for i, c in enumerate(kids) if i and c.flagged(BLEND)), len(kids))
+    for c in kids[blend:]:
+        _calc(c, c.weight, True, temp, 1, base, written)
     # 144104A60
-    if not temp.init:
-        if not multi:
-            divide_by_trans_weight(buf.data)
-        elif temp is buf:
-            if normalising:
-                _normalize_rows(buf.data, weight)
-            elif F32(weight) != F32(1):
-                buf.data *= F32(weight)
-        else:
-            accumulate(temp.data, buf.data, weight, normalising)
-    temp.count -= 1
+    if temp.init:
+        return
+    if not multi:
+        divide_by_trans_weight(buf.data)
+    elif temp is buf:
+        if normalising:
+            _normalize_rows(buf.data, weight)
+        elif F32(weight) != F32(1):
+            buf.data *= F32(weight)
+    else:
+        (accumulate, accumulate_blend, accumulate_additive)[mode](temp.data, buf.data, weight, normalising)
 
 
 def _normalize_rows(rows, w):
@@ -519,11 +632,13 @@ def _normalize_rows(rows, w):
             m[7] = w
 
 
-def evaluate(root, rows):
+def evaluate(root, rows, base=None):
     """The tree under `root` (a parent) into `rows` zeroed matrices, as DObjCalcAnim's XAnimCalc call does (weight 1,
-    not part of a parent's sum); plain parents and leaves only."""
+    not part of a parent's sum). `base`: the DObj's base pose (skin.base_pose), which goes under the bones only an
+    additive group drives; needed when the tree has one. Node types other than 0 and 1, and LODs, are not
+    covered."""
     out = np.zeros((rows, 8), F32)
-    _calc(root, F32(1), False, _Buffer(out))
+    _calc(root, F32(1), False, _Buffer(out), 0, base, set())
     return out
 
 
