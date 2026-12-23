@@ -17,6 +17,7 @@ from pathlib import Path
 
 MAGIC = 0x23585532
 OPUS = 14
+LEAD_IN, LOOP_LEAD_IN = 960, 312     # docs/assets/sound.md, Audio
 
 
 @dataclass
@@ -70,8 +71,9 @@ class Bank:
             length = struct.unpack_from("<H", p, 0)[0]
             yield p[2:2 + length]
 
-    def decode(self, s: Sound):
-        """(channels, interleaved int16 PCM bytes, trimmed to the stored sample count)."""
+    def decode(self, s: Sound, looping=False):
+        """(channels, interleaved int16 PCM bytes): the stored sample count, after the lead-in. A looping sound has a
+        shorter one, and nothing in the bank says which sounds loop."""
         if s.codec != OPUS:
             raise ValueError(f"codec {s.codec} not handled")
         packets = list(self.packets(s))
@@ -91,14 +93,15 @@ class Bank:
             pcm += bytes(buf)[:n * channels * 2]
         lib.opus_decoder_destroy.argtypes = [ctypes.c_void_p]
         lib.opus_decoder_destroy(dec)
-        return channels, bytes(pcm[:s.samples * channels * 2])
+        lead = LOOP_LEAD_IN if looping else LEAD_IN
+        return channels, bytes(pcm[lead * channels * 2:(lead + s.samples) * channels * 2])
 
 
 @dataclass
 class AliasEntry:
     file: str            # e.g. "ambient\\amb_mp_quarry_interior_lr.SL.75.36000.all"
     sound_id: int        # the .sabs entry id
-    params: bytes        # 0xB0 bytes (volumes, distances, …; *fields not named*)
+    params: bytes        # 0xB0 bytes (volumes, distances, …: docs/assets/sound.md)
     names: tuple         # the 0x28-byte record at +0x10: four name strings (142E69120)
 
 
