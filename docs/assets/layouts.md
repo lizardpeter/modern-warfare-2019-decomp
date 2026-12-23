@@ -63,7 +63,7 @@ Not loaded (the game's own loaders fail on them too, so it is not the translatio
   |---|---|---|
   | +0x00..+0x0B flags, counts | same | same |
   | +0x10 hash | +0x0C | +0x10 |
-  | +0x14 8 × u16 influence counts (1..8 bones) | +0x10 4 × u16 (1..4 bones) | +0x14 4 × u16 |
+  | +0x14 8 × u16 influence counts (1..8 bones) | +0x10 8 × u16 (arms use groups of 5 and 6) | +0x14 8 × u16 |
   | +0x24 influence byte size | +0x20 | +0x24 |
   | +0x28..+0x57 separate stream offsets | +0x24.. interleaved streams (docs/assets/models.md) | +0x28.. |
   | +0x58..+0xCF pointers, flags, bounds | +0x48..+0xBF | +0x48..+0xBF |

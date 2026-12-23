@@ -96,7 +96,14 @@ streamed data is in `.xpak` packages. Containers are documented in docs/assets/z
 
 Zones measured so far are those whose base and patch are in the archives present locally (data.000, .006, .016,
 .017, .047): most zones are base files that need a `.fp` patch, and the patches are spread over the other archives
-(`common_mp.fp`, which holds the multiplayer weapons, is in data.066).
+(`common_mp.fp`, which was thought to hold the multiplayer weapons, is in data.066; it does not hold the M4's record,
+which is expected in data.109).
+
+**A weapon record without the multiplayer archives.** The campaign zone `embassy.ff` (data.087, no patch) carries the
+campaign weapons in an older layout than TU67's loader reads, so its load stops there, but the decompressed stream has
+them whole: the M4's outer record starts at 0x1a07de6b (field order of the PDB's `WeaponCompleteDef`), its `WeaponDef`
+0x298 after it. The fields follow the PDB's order with a few added or missing; found so far by their values are aim times
+(outer +0x1C8), spread (inner +0x53C), sway (+0x5C0), view kick (+0x8A4) and gun kick (+0xB84).
 
 ## Names from the Xbox One PDB
 

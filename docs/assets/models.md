@@ -79,6 +79,10 @@ Measured on `body_mp_western_t9esports_1_12_1_lod1_pc` (`mp_bd_body_mp_western_t
 
 ### Positions
 
+The packed value is over the **largest** of the three half sizes on every axis, not each axis's own: a body's bounds
+are a cube, which hides it, but on the M4's barrel (half sizes 6.278 × 1.189 × 1.164) only this makes the decoded
+extents equal the record's on all three axes.
+
 **Checked visually**: unpacking every surface of `body_mp_western_t9esports_1_12_1_lod1_pc` with these rules
 (positions at +0x28 with the scale at +0xAC and offset at +0xA0, triangles from +0x38) and rendering the result gives
 the character's body (hooded top, gloves, knee pads, holster, boots; the head is a separate model): 22,854 vertices,

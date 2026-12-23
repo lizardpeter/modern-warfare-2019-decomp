@@ -41,10 +41,11 @@ def _u32(s, o):
 
 
 def positions(blob, s, nv):
-    """+0x28: u64 per vertex, 21 bits per axis biased by 2^20; scale at +0xAC, offset at +0xA0."""
+    """+0x28: u64 per vertex, 21 bits per axis biased by 2^20, over the largest of the half sizes at +0xAC on every
+    axis; offset at +0xA0."""
     p = np.frombuffer(blob, dtype=np.uint64, count=nv, offset=_u32(s, 0x28))
     q = np.stack([((p >> np.uint64(k)) & np.uint64(0x1FFFFF)).astype(np.float64) for k in (0, 21, 42)], 1)
-    scale = np.array(struct.unpack_from("<3f", s, 0xAC))
+    scale = max(struct.unpack_from("<3f", s, 0xAC))
     offset = np.array(struct.unpack_from("<3f", s, 0xA0))
     return (q - 2**20) / 2**20 * scale + offset
 
@@ -145,7 +146,7 @@ def compact_surface_mesh(name, blob, s, c, layout, influences, rigid_lists=b""):
     v = np.frombuffer(blob, np.uint8, 20 * nv, vertex).reshape(nv, 20)
     p = v[:, 0:8].copy().view(np.uint64).ravel()
     q = np.stack([((p >> np.uint64(k)) & np.uint64(0x1FFFFF)).astype(np.float64) for k in (0, 21, 42)], 1)
-    pos = (q - 2**20) / 2**20 * np.array(struct.unpack_from("<3f", s, 0xAC)) + np.array(struct.unpack_from("<3f", s, 0xA0))
+    pos = (q - 2**20) / 2**20 * max(struct.unpack_from("<3f", s, 0xAC)) + np.array(struct.unpack_from("<3f", s, 0xA0))
     uv = v[:, 12:16].copy().view(np.float16).reshape(-1, 2).astype(np.float32)
     normal, tangent, sign = unpack_tangent_frame(v[:, 16:20].copy().view(np.uint32).ravel())
     colours = None
