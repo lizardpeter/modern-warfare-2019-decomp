@@ -178,7 +178,7 @@ the 1,148 zones (`xmodel.compact_surface_mesh`):
 | +0xA0 | ptr | **parents**: u8 per non-root bone, how far back the parent is (`parent = index − value`) | 142EA4830 (count bones − roots); measured |
 | +0xA8 | ptr | **local rotations**: 4 × s16 per non-root bone, quaternion x, y, z, w `/ 32767` | count (bones − roots) × 4; measured |
 | +0xB0 | ptr | **local translations**: 3 × f32 per non-root bone, in the parent's space | count (bones − roots) × 3; measured |
-| +0xB8 | ptr | u8 per classified bone (+0x14): part classification (`partClassification`) | 142EA4830; *meaning of values unverified* |
+| +0xB8 | ptr | u8 per classified bone (+0x14): part classification (`partClassification`): `hitLocation_t` of the PDB (1 helmet, 2 head, 3 neck, 4 and 5 upper and lower torso, 6 to 11 arms and hands, 12 to 17 legs and feet, 18 gun, 19 shield; even right, odd left from 6 on), which fits the names of the 90 of a multiplayer body's 97 classified bones that are not 0 (none) | 142EA4830; Xbox One PDB |
 | +0xC0 | ptr | **bind pose**: 0x20 bytes per bone, world quaternion (4 × f32), world translation (3 × f32), f32 2.0 | 142EA4830 (element 0x20, count = bones); measured: composing the local values down the hierarchy reproduces every bone's world rotation and translation exactly (175 bones) |
 | +0xD8 | ptr | **materials**, one `Material*` per surface (+0x08; `materialHandles`) | 142EA4830; Xbox One PDB |
 | +0xE0 + 0x40 × lod | 0x40 | **LOD entries** (6) | layouts: an xmodelsurfs asset at +0x00 and its surfaces at +0x08 |

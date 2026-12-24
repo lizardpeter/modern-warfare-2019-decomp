@@ -70,6 +70,8 @@ streamed data is in `.xpak` packages. Containers are documented in docs/assets/z
   items are the same blobs as in-zone data. Which key an asset uses is still open.
 - **Animations** (docs/assets/animations.md): bone tracks (9 classes, frame index tables) and root motion decoded;
   `tools/assets/xanim.py` equals the game's own evaluators bit for bit on 2,695 evaluations from 4 zones.
+- **Characters** (docs/assets/characters.md): where a multiplayer operator's parts are, his skeleton, how the animation
+  layers add up, the speed of every gait. **Attachments** (docs/assets/attachments.md): the record's offsets, measured.
 - **Models** (docs/assets/models.md): positions, triangles, UVs, colours, the tangent frame (quaternion per
   vertex), blended and rigid skin weights (up to 8 bones), the skeleton (names, hierarchy, local and bind pose) and
   LOD distances are decoded; `tools/assets/xmodel.py` reads them from the original zones (2,512 surfaces checked).
